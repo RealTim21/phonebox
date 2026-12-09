@@ -25,10 +25,9 @@ public sealed class UnixUptimeTests
     public void MacUptimeCountsFromTheBootTime()
     {
         if (!OperatingSystem.IsMacOS()) return;
-        // the tick count leaves out sleep, so it can only be the smaller of the two
-        var awake = Environment.TickCount64 / 1000;
+        // no comparison with Environment.TickCount64: it reads another clock, which on a CI virtual machine was once
+        // ahead of CLOCK_MONOTONIC, so only the boot time is the contract
         var uptime = UnixSystem.UptimeSeconds();
-        Assert.True(uptime >= awake);
         // "{ sec = 1700000000, usec = 123456 } Tue Nov 14 22:13:20 2023": what uptime(1) counts from
         var boot = Regex.Match(Sh.Run("sysctl", "-n", "kern.boottime") ?? "", @"sec = (\d+)");
         Assert.True(boot.Success);
